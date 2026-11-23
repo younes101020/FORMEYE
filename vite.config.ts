@@ -18,7 +18,7 @@ const config = defineConfig({
       manifest: {
         name: 'Formeye',
         short_name: 'Formeye',
-        description: 'Real-time squat form feedback',
+        description: 'Real-time exercise form feedback',
         theme_color: '#101613',
         background_color: '#101613',
         display: 'standalone',

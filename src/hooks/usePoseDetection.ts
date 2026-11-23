@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type { NormalizedLandmark } from '../lib/exercises/types'
+import type { ExerciseId } from '../lib/exercises/definitions'
 import { evaluateSquat } from '../lib/exercises/squat'
+import { evaluatePushUp } from '../lib/exercises/pushUp'
 import { FeedbackEngine, type FeedbackState } from '../lib/feedback/feedbackEngine'
 
 type PoseStatus = 'idle' | 'loading' | 'analyzing' | 'error'
@@ -16,6 +18,7 @@ type PoseLandmarkerLike = {
 
 type UsePoseDetectionOptions = {
   videoRef: RefObject<HTMLVideoElement | null>
+  exercise: ExerciseId
   enabled: boolean
   paused: boolean
   onFeedback: (feedback: FeedbackState) => void
@@ -24,6 +27,7 @@ type UsePoseDetectionOptions = {
 
 export function usePoseDetection({
   videoRef,
+  exercise,
   enabled,
   paused,
   onFeedback,
@@ -49,6 +53,7 @@ export function usePoseDetection({
     if (!enabled) {
       landmarkerRef.current?.close()
       landmarkerRef.current = null
+      feedbackEngineRef.current.reset()
       setStatus('idle')
       setError(null)
       return
@@ -137,7 +142,9 @@ export function usePoseDetection({
           try {
             const result = landmarker.detectForVideo(video, timestamp)
             const landmarks = result.landmarks[0]
-            const evaluation = evaluateSquat(landmarks)
+            const evaluation = exercise === 'squat'
+              ? evaluateSquat(landmarks)
+              : evaluatePushUp(landmarks)
             callbackRef.current(feedbackEngineRef.current.update(evaluation, Date.now()))
           } finally {
             inFlightRef.current = false
@@ -152,7 +159,7 @@ export function usePoseDetection({
       if (frameRequestRef.current !== null) cancelAnimationFrame(frameRequestRef.current)
       frameRequestRef.current = null
     }
-  }, [enabled, paused, status, videoRef])
+  }, [enabled, exercise, paused, status, videoRef])
 
   useEffect(() => {
     if (paused) feedbackEngineRef.current.reset()

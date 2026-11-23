@@ -1,6 +1,6 @@
 # Formeye
 
-Formeye is a mobile-first Progressive Web App for local, real-time squat posture feedback.
+Formeye is a mobile-first Progressive Web App for local, real-time exercise-form feedback. The app currently supports squats and push-ups.
 
 ## Development
 

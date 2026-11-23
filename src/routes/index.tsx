@@ -6,7 +6,7 @@ import { ExerciseSelector } from '../components/ExerciseSelector'
 import { FeedbackDisplay } from '../components/FeedbackDisplay'
 import { useCamera } from '../hooks/useCamera'
 import { usePoseDetection } from '../hooks/usePoseDetection'
-import type { ExerciseId } from '../lib/exercises/definitions'
+import { EXERCISE_DEFINITIONS, type ExerciseId } from '../lib/exercises/definitions'
 import type { FeedbackState } from '../lib/feedback/feedbackEngine'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -20,6 +20,7 @@ function Home() {
     code: null,
   })
   const [poseStatus, setPoseStatus] = useState<'idle' | 'loading' | 'analyzing' | 'error'>('idle')
+  const selectedExercise = EXERCISE_DEFINITIONS[exercise]
 
   const camera = useCamera()
   const handleFeedback = useCallback((next: FeedbackState) => setFeedback(next), [])
@@ -29,6 +30,7 @@ function Home() {
 
   const pose = usePoseDetection({
     videoRef: camera.videoRef,
+    exercise,
     enabled: phase !== 'idle' && camera.status === 'ready',
     paused: phase === 'paused',
     onFeedback: handleFeedback,
@@ -92,9 +94,9 @@ function Home() {
                     <path d="M40 30c-14 0-23 9-23 24v10h12V54c0-7 4-12 11-12s11 5 11 12v10h12V54c0-15-9-24-23-24Z" fill="currentColor" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-bold text-white">Set up side view</h2>
+                <h2 className="text-xl font-bold text-white">Set up {selectedExercise.cameraAngle.toLowerCase()}</h2>
                 <p className="mt-2 text-sm leading-6 text-white/55">
-                  Stand sideways to the camera. Keep your hips, knees, and ankles visible.
+                  {selectedExercise.setup}
                 </p>
               </div>
             </div>
@@ -129,10 +131,8 @@ function Home() {
                 </svg>
               </span>
               <div>
-                <p className="font-semibold text-white">Side view</p>
-                <p className="mt-1 text-sm leading-5 text-white/50">
-                  Camera level with hips, 2–3 m away.
-                </p>
+                <p className="font-semibold text-white">{selectedExercise.cameraAngle}</p>
+                <p className="mt-1 text-sm leading-5 text-white/50">{selectedExercise.setup}</p>
               </div>
             </div>
           </section>

@@ -17,11 +17,11 @@ export const Route = createRootRoute({
         content: '#101613',
       },
       {
-        title: 'Formeye - Squat Form',
+        title: 'Formeye - Exercise Form',
       },
       {
         name: 'description',
-        content: 'Real-time, on-device squat posture feedback.',
+        content: 'Real-time, on-device feedback for exercise form.',
       },
     ],
     links: [

@@ -5,6 +5,7 @@ test('loads the squat setup and exposes analysis controls', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Formeye' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Squat' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Push-up' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bench Press' })).toBeVisible()
   await expect(page.getByText('Side view')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start analysis' })).toBeVisible()
 })
@@ -14,6 +15,14 @@ test('selecting push-up shows its camera setup guidance', async ({ page }) => {
   await page.getByRole('button', { name: 'Push-up' }).click()
   await expect(page.getByText(/shoulders, hips, and ankles visible/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Push-up' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('selecting bench press shows its limited assessment scope', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Bench Press' }).click()
+  await expect(page.getByText(/shoulder, elbow, and wrist visible/)).toBeVisible()
+  await expect(page.getByText(/Only arm extension is assessed/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bench Press' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('start, pause, resume, and stop controls update', async ({ page }) => {

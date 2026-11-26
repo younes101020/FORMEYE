@@ -17,4 +17,6 @@ export type ExerciseEvaluation = {
   isReliable: boolean
   isCorrect: boolean
   feedback: PostureFeedback[]
+  isAssessed?: boolean
+  neutralMessage?: string
 }

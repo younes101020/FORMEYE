@@ -4,6 +4,8 @@ import type { NormalizedLandmark } from '../lib/exercises/types'
 import type { ExerciseId } from '../lib/exercises/definitions'
 import { evaluateSquat } from '../lib/exercises/squat'
 import { evaluatePushUp } from '../lib/exercises/pushUp'
+import { evaluateBenchPress, getBenchPressElbowAngle } from '../lib/exercises/benchPress'
+import { BenchPressPhaseTracker } from '../lib/exercises/benchPressPhase'
 import { FeedbackEngine, type FeedbackState } from '../lib/feedback/feedbackEngine'
 
 type PoseStatus = 'idle' | 'loading' | 'analyzing' | 'error'
@@ -35,6 +37,7 @@ export function usePoseDetection({
 }: UsePoseDetectionOptions) {
   const landmarkerRef = useRef<PoseLandmarkerLike | null>(null)
   const feedbackEngineRef = useRef(new FeedbackEngine())
+  const benchPressPhaseRef = useRef(new BenchPressPhaseTracker())
   const callbackRef = useRef(onFeedback)
   const statusCallbackRef = useRef(onStatusChange)
   const frameRequestRef = useRef<number | null>(null)
@@ -54,6 +57,7 @@ export function usePoseDetection({
       landmarkerRef.current?.close()
       landmarkerRef.current = null
       feedbackEngineRef.current.reset()
+      benchPressPhaseRef.current.reset()
       setStatus('idle')
       setError(null)
       return
@@ -118,6 +122,11 @@ export function usePoseDetection({
   }, [enabled])
 
   useEffect(() => {
+    feedbackEngineRef.current.reset()
+    benchPressPhaseRef.current.reset()
+  }, [exercise])
+
+  useEffect(() => {
     if (!enabled || paused || status !== 'analyzing') {
       if (frameRequestRef.current !== null) {
         cancelAnimationFrame(frameRequestRef.current)
@@ -142,9 +151,16 @@ export function usePoseDetection({
           try {
             const result = landmarker.detectForVideo(video, timestamp)
             const landmarks = result.landmarks[0]
-            const evaluation = exercise === 'squat'
-              ? evaluateSquat(landmarks)
-              : evaluatePushUp(landmarks)
+            let evaluation
+            if (exercise === 'squat') {
+              evaluation = evaluateSquat(landmarks)
+            } else if (exercise === 'push-up') {
+              evaluation = evaluatePushUp(landmarks)
+            } else {
+              const angle = getBenchPressElbowAngle(landmarks)
+              const phase = benchPressPhaseRef.current.update(angle)
+              evaluation = evaluateBenchPress(landmarks, phase === 'top')
+            }
             callbackRef.current(feedbackEngineRef.current.update(evaluation, Date.now()))
           } finally {
             inFlightRef.current = false
@@ -162,7 +178,10 @@ export function usePoseDetection({
   }, [enabled, exercise, paused, status, videoRef])
 
   useEffect(() => {
-    if (paused) feedbackEngineRef.current.reset()
+    if (paused) {
+      feedbackEngineRef.current.reset()
+      benchPressPhaseRef.current.reset()
+    }
   }, [paused])
 
   return { status, error }

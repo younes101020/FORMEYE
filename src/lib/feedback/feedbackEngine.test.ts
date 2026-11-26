@@ -38,4 +38,43 @@ describe('FeedbackEngine', () => {
     expect(engine.update({ isReliable: false, isCorrect: false, feedback: [] }, 2000).kind)
       .toBe('neutral')
   })
+
+  it('does not show positive feedback before an exercise position is assessed', () => {
+    const engine = new FeedbackEngine()
+    const unassessed: ExerciseEvaluation = {
+      isReliable: true,
+      isCorrect: false,
+      isAssessed: false,
+      neutralMessage: 'Move through a press to check arm extension.',
+      feedback: [],
+    }
+
+    engine.update(unassessed, 1000)
+    engine.update(unassessed, 1100)
+    const result = engine.update(unassessed, 1200)
+
+    expect(result.kind).toBe('neutral')
+    expect(result.message).toBe('Move through a press to check arm extension.')
+  })
+
+  it('clears an endpoint correction when the pose becomes unassessed', () => {
+    const engine = new FeedbackEngine()
+    engine.update(correction, 1000)
+    engine.update(correction, 1100)
+    expect(engine.update(correction, 1200).kind).toBe('correction')
+
+    const unassessed: ExerciseEvaluation = {
+      isReliable: true,
+      isCorrect: false,
+      isAssessed: false,
+      neutralMessage: 'Move through a press to check arm extension.',
+      feedback: [],
+    }
+    engine.update(unassessed, 1300)
+    engine.update(unassessed, 1400)
+    const result = engine.update(unassessed, 1500)
+
+    expect(result.kind).toBe('neutral')
+    expect(result.message).toBe('Move through a press to check arm extension.')
+  })
 })

@@ -133,6 +133,11 @@ function Home() {
               <div>
                 <p className="font-semibold text-white">{selectedExercise.cameraAngle}</p>
                 <p className="mt-1 text-sm leading-5 text-white/50">{selectedExercise.setup}</p>
+                {selectedExercise.assessmentNote && (
+                  <p className="mt-2 text-xs leading-5 text-white/35">
+                    {selectedExercise.assessmentNote}
+                  </p>
+                )}
               </div>
             </div>
           </section>

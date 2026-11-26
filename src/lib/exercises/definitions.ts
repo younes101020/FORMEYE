@@ -1,10 +1,11 @@
-export type ExerciseId = 'squat' | 'push-up'
+export type ExerciseId = 'squat' | 'push-up' | 'bench-press'
 
 export type ExerciseDefinition = {
   id: ExerciseId
   name: string
   cameraAngle: string
   setup: string
+  assessmentNote?: string
 }
 
 export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
@@ -19,6 +20,13 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
     name: 'Push-up',
     cameraAngle: 'Side view',
     setup: 'Place the camera level with your body, 2–3 m away, and keep your shoulders, hips, and ankles visible.',
+  },
+  'bench-press': {
+    id: 'bench-press',
+    name: 'Bench Press',
+    cameraAngle: 'Side view',
+    setup: 'Place the camera level with the bench, 2–3 m away, and keep your shoulder, elbow, and wrist visible.',
+    assessmentNote: 'Only arm extension is assessed; bar path and grip are not detected.',
   },
 }
 

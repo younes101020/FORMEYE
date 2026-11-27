@@ -1,4 +1,4 @@
-export type ExerciseId = 'squat' | 'push-up' | 'bench-press'
+export type ExerciseId = 'squat' | 'push-up' | 'bench-press' | 'deadlift'
 
 export type ExerciseDefinition = {
   id: ExerciseId
@@ -27,6 +27,13 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
     cameraAngle: 'Side view',
     setup: 'Place the camera level with the bench, 2–3 m away, and keep your shoulder, elbow, and wrist visible.',
     assessmentNote: 'Only arm extension is assessed; bar path and grip are not detected.',
+  },
+  deadlift: {
+    id: 'deadlift',
+    name: 'Deadlift',
+    cameraAngle: 'Side view',
+    setup: 'Place the camera 2–3 m away and keep your shoulder, hip, knee, and ankle visible.',
+    assessmentNote: 'Only visible hip/knee hinge and movement timing are assessed; spinal alignment and barbell position are not detected.',
   },
 }
 

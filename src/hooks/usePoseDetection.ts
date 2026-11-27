@@ -6,6 +6,8 @@ import { evaluateSquat } from '../lib/exercises/squat'
 import { evaluatePushUp } from '../lib/exercises/pushUp'
 import { evaluateBenchPress, getBenchPressElbowAngle } from '../lib/exercises/benchPress'
 import { BenchPressPhaseTracker } from '../lib/exercises/benchPressPhase'
+import { evaluateDeadlift, getDeadliftAngles } from '../lib/exercises/deadlift'
+import { DeadliftPhaseTracker } from '../lib/exercises/deadliftPhase'
 import { FeedbackEngine, type FeedbackState } from '../lib/feedback/feedbackEngine'
 
 type PoseStatus = 'idle' | 'loading' | 'analyzing' | 'error'
@@ -38,6 +40,7 @@ export function usePoseDetection({
   const landmarkerRef = useRef<PoseLandmarkerLike | null>(null)
   const feedbackEngineRef = useRef(new FeedbackEngine())
   const benchPressPhaseRef = useRef(new BenchPressPhaseTracker())
+  const deadliftPhaseRef = useRef(new DeadliftPhaseTracker())
   const callbackRef = useRef(onFeedback)
   const statusCallbackRef = useRef(onStatusChange)
   const frameRequestRef = useRef<number | null>(null)
@@ -58,6 +61,7 @@ export function usePoseDetection({
       landmarkerRef.current = null
       feedbackEngineRef.current.reset()
       benchPressPhaseRef.current.reset()
+      deadliftPhaseRef.current.reset()
       setStatus('idle')
       setError(null)
       return
@@ -124,6 +128,7 @@ export function usePoseDetection({
   useEffect(() => {
     feedbackEngineRef.current.reset()
     benchPressPhaseRef.current.reset()
+    deadliftPhaseRef.current.reset()
   }, [exercise])
 
   useEffect(() => {
@@ -156,10 +161,19 @@ export function usePoseDetection({
               evaluation = evaluateSquat(landmarks)
             } else if (exercise === 'push-up') {
               evaluation = evaluatePushUp(landmarks)
-            } else {
+            } else if (exercise === 'bench-press') {
               const angle = getBenchPressElbowAngle(landmarks)
               const phase = benchPressPhaseRef.current.update(angle)
               evaluation = evaluateBenchPress(landmarks, phase === 'top')
+            } else {
+              const angles = getDeadliftAngles(landmarks)
+              const phase = deadliftPhaseRef.current.update(angles, timestamp)
+              evaluation = evaluateDeadlift(
+                angles,
+                phase.phase,
+                phase.hipAngleVelocity,
+                phase.completedRep,
+              )
             }
             callbackRef.current(feedbackEngineRef.current.update(evaluation, Date.now()))
           } finally {
@@ -181,6 +195,7 @@ export function usePoseDetection({
     if (paused) {
       feedbackEngineRef.current.reset()
       benchPressPhaseRef.current.reset()
+      deadliftPhaseRef.current.reset()
     }
   }, [paused])
 

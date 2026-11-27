@@ -3,7 +3,7 @@ import { EXERCISES, EXERCISE_DEFINITIONS } from './definitions'
 
 describe('exercise definitions', () => {
   it('offers squat and push-up with individual camera guidance', () => {
-    expect(EXERCISES.map((exercise) => exercise.id)).toEqual(['squat', 'push-up', 'bench-press'])
+    expect(EXERCISES.map((exercise) => exercise.id)).toEqual(['squat', 'push-up', 'bench-press', 'deadlift'])
     expect(EXERCISE_DEFINITIONS['push-up'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['push-up'].setup).toContain('shoulders, hips, and ankles')
   })
@@ -12,5 +12,11 @@ describe('exercise definitions', () => {
     expect(EXERCISE_DEFINITIONS['bench-press'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['bench-press'].setup).toContain('shoulder, elbow, and wrist')
     expect(EXERCISE_DEFINITIONS['bench-press'].assessmentNote).toContain('bar path and grip are not detected')
+  })
+
+  it('limits deadlift assessment to visible hinge and movement timing', () => {
+    expect(EXERCISE_DEFINITIONS.deadlift.cameraAngle).toBe('Side view')
+    expect(EXERCISE_DEFINITIONS.deadlift.setup).toContain('shoulder, hip, knee, and ankle')
+    expect(EXERCISE_DEFINITIONS.deadlift.assessmentNote).toContain('spinal alignment and barbell position are not detected')
   })
 })

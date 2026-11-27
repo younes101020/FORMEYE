@@ -1,0 +1,134 @@
+import { POSE_LANDMARKS, confidenceOf } from '../pose/landmarks'
+import { angleAt } from '../utils/angleCalculation'
+import { hasReliableLandmarks } from '../utils/landmarkValidation'
+import type { ExerciseEvaluation, NormalizedLandmark } from './types'
+
+export type DeadliftAngles = {
+  hip: number
+  knee: number
+}
+
+export type DeadliftPhase = 'unknown' | 'lowering' | 'bottom' | 'rising' | 'standing'
+
+const LEFT_SIDE = [
+  POSE_LANDMARKS.LEFT_SHOULDER,
+  POSE_LANDMARKS.LEFT_HIP,
+  POSE_LANDMARKS.LEFT_KNEE,
+  POSE_LANDMARKS.LEFT_ANKLE,
+] as const
+
+const RIGHT_SIDE = [
+  POSE_LANDMARKS.RIGHT_SHOULDER,
+  POSE_LANDMARKS.RIGHT_HIP,
+  POSE_LANDMARKS.RIGHT_KNEE,
+  POSE_LANDMARKS.RIGHT_ANKLE,
+] as const
+
+const RAPID_HIP_ANGLE_VELOCITY = 180
+
+function confidence(landmarks: NormalizedLandmark[], indices: readonly number[]) {
+  return indices.reduce((total, index) => total + confidenceOf(landmarks[index]), 0)
+}
+
+function chooseSide(landmarks: NormalizedLandmark[]) {
+  const leftReliable = hasReliableLandmarks(landmarks, LEFT_SIDE)
+  const rightReliable = hasReliableLandmarks(landmarks, RIGHT_SIDE)
+
+  if (!leftReliable && !rightReliable) return undefined
+  if (leftReliable && !rightReliable) return LEFT_SIDE
+  if (rightReliable && !leftReliable) return RIGHT_SIDE
+
+  return confidence(landmarks, LEFT_SIDE) >= confidence(landmarks, RIGHT_SIDE)
+    ? LEFT_SIDE
+    : RIGHT_SIDE
+}
+
+export function getDeadliftAngles(
+  landmarks: NormalizedLandmark[] | undefined,
+): DeadliftAngles | undefined {
+  if (!landmarks) return undefined
+
+  const indices = chooseSide(landmarks)
+  if (!indices) return undefined
+
+  const [shoulderIndex, hipIndex, kneeIndex, ankleIndex] = indices
+  const shoulder = landmarks[shoulderIndex]
+  const hip = landmarks[hipIndex]
+  const knee = landmarks[kneeIndex]
+  const ankle = landmarks[ankleIndex]
+  if (!shoulder || !hip || !knee || !ankle) return undefined
+
+  return {
+    hip: angleAt(shoulder, hip, knee),
+    knee: angleAt(hip, knee, ankle),
+  }
+}
+
+export function evaluateDeadlift(
+  angles: DeadliftAngles | undefined,
+  phase: DeadliftPhase,
+  hipAngleVelocity = 0,
+  completedRep = false,
+): ExerciseEvaluation {
+  if (!angles) {
+    return { isReliable: false, isCorrect: false, feedback: [] }
+  }
+
+  if (phase === 'unknown') {
+    return {
+      isReliable: true,
+      isCorrect: false,
+      isAssessed: false,
+      neutralMessage: 'Stand sideways with your full body in view.',
+      feedback: [],
+    }
+  }
+
+  if (phase === 'bottom') {
+    return {
+      isReliable: true,
+      isCorrect: false,
+      isAssessed: false,
+      neutralMessage: 'Reverse the movement smoothly.',
+      feedback: [],
+    }
+  }
+
+  if (angles.hip < 150 && angles.knee > 168) {
+    return {
+      isReliable: true,
+      isCorrect: false,
+      feedback: [{
+        code: 'deadlift-knee-hinge',
+        message: 'Soften your knees slightly as you hinge.',
+        severity: 'info',
+        priority: 30,
+      }],
+    }
+  }
+
+  if (hipAngleVelocity > RAPID_HIP_ANGLE_VELOCITY) {
+    return {
+      isReliable: true,
+      isCorrect: false,
+      feedback: [{
+        code: 'deadlift-movement-speed',
+        message: 'Slow down and keep the movement controlled.',
+        severity: 'info',
+        priority: 20,
+      }],
+    }
+  }
+
+  if (phase === 'standing' && completedRep) {
+    return { isReliable: true, isCorrect: true, feedback: [] }
+  }
+
+  return {
+    isReliable: true,
+    isCorrect: false,
+    isAssessed: false,
+    neutralMessage: 'Keep your hips, knees, and ankles in view.',
+    feedback: [],
+  }
+}

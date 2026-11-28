@@ -7,6 +7,7 @@ test('loads the squat setup and exposes analysis controls', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Push-up' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Bench Press' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Deadlift' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Overhead Press' })).toBeVisible()
   await expect(page.getByText('Side view')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start analysis' })).toBeVisible()
 })
@@ -32,6 +33,14 @@ test('selecting deadlift shows its camera setup and assessment limitations', asy
   await expect(page.getByText(/shoulder, hip, knee, and ankle visible/)).toBeVisible()
   await expect(page.getByText(/Only visible hip\/knee hinge and movement timing/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Deadlift' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('selecting overhead press shows arm-only setup guidance', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Overhead Press' }).click()
+  await expect(page.getByText(/around shoulder height.*shoulder, elbow, and wrist visible/)).toBeVisible()
+  await expect(page.getByText(/Only arm extension is assessed/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Overhead Press' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('start, pause, resume, and stop controls update', async ({ page }) => {

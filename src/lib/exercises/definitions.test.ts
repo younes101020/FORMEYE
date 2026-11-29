@@ -9,6 +9,7 @@ describe('exercise definitions', () => {
       'bench-press',
       'deadlift',
       'overhead-press',
+      'lunge',
     ])
     expect(EXERCISE_DEFINITIONS['push-up'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['push-up'].setup).toContain('shoulders, hips, and ankles')
@@ -24,6 +25,12 @@ describe('exercise definitions', () => {
     expect(EXERCISE_DEFINITIONS.deadlift.cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS.deadlift.setup).toContain('shoulder, hip, knee, and ankle')
     expect(EXERCISE_DEFINITIONS.deadlift.assessmentNote).toContain('spinal alignment and barbell position are not detected')
+  })
+
+  it('limits lunge assessment to side-view knee bend and approximate depth', () => {
+    expect(EXERCISE_DEFINITIONS.lunge.cameraAngle).toBe('Side view')
+    expect(EXERCISE_DEFINITIONS.lunge.setup).toContain('front knee, hip, and ankle')
+    expect(EXERCISE_DEFINITIONS.lunge.assessmentNote).toContain('frontal knee alignment and rear-leg stance are not detected')
   })
 
   it('limits overhead-press assessment to visible arm extension', () => {

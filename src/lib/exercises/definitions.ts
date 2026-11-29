@@ -1,4 +1,10 @@
-export type ExerciseId = 'squat' | 'push-up' | 'bench-press' | 'deadlift' | 'overhead-press'
+export type ExerciseId =
+  | 'squat'
+  | 'push-up'
+  | 'bench-press'
+  | 'deadlift'
+  | 'overhead-press'
+  | 'lunge'
 
 export type ExerciseDefinition = {
   id: ExerciseId
@@ -41,6 +47,13 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
     cameraAngle: 'Side view',
     setup: 'Place the camera around shoulder height, 2–3 m away, and keep your shoulder, elbow, and wrist visible.',
     assessmentNote: 'Only arm extension is assessed; bar, grip, and load are not detected.',
+  },
+  lunge: {
+    id: 'lunge',
+    name: 'Lunge',
+    cameraAngle: 'Side view',
+    setup: 'Place the camera 2–3 m away and keep the front knee, hip, and ankle visible through the full movement.',
+    assessmentNote: 'Only side-view knee bend and approximate depth are assessed; frontal knee alignment and rear-leg stance are not detected.',
   },
 }
 

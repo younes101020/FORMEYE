@@ -107,6 +107,23 @@ export function evaluateDeadlift(
     }
   }
 
+  if (
+    (phase === 'lowering' || phase === 'rising') &&
+    angles.hip < 170 &&
+    angles.knee < 145
+  ) {
+    return {
+      isReliable: true,
+      isCorrect: false,
+      feedback: [{
+        code: 'deadlift-excessive-squat',
+        message: 'Use more of a hip hinge.',
+        severity: 'info',
+        priority: 35,
+      }],
+    }
+  }
+
   if (hipAngleVelocity > RAPID_HIP_ANGLE_VELOCITY) {
     return {
       isReliable: true,

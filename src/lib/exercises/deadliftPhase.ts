@@ -1,6 +1,8 @@
 import type { DeadliftAngles, DeadliftPhase } from './deadlift'
 
 const MIN_HIP_ANGLE_CHANGE = 4
+const MIN_MEANINGFUL_LOWERING = 12
+const STANDING_ANGLE_TOLERANCE = 8
 const ENDPOINT_STABLE_FRAMES = 4
 
 export type DeadliftPhaseUpdate = {
@@ -15,6 +17,7 @@ export class DeadliftPhaseTracker {
   private direction: 'lowering' | 'rising' | undefined
   private stableFrames = 0
   private phase: DeadliftPhase = 'unknown'
+  private baselineHip: number | undefined
   private hasLowered = false
   private completedRep = false
 
@@ -36,6 +39,7 @@ export class DeadliftPhaseTracker {
     if (!this.previous || this.previousTimestamp === undefined) {
       this.previous = angles
       this.previousTimestamp = timestamp
+      this.baselineHip = angles.hip
       return this.result(0)
     }
 
@@ -56,7 +60,12 @@ export class DeadliftPhaseTracker {
       this.direction = 'lowering'
       this.stableFrames = 0
       this.phase = 'lowering'
-      this.hasLowered = true
+      if (
+        this.baselineHip !== undefined &&
+        this.baselineHip - angles.hip >= MIN_MEANINGFUL_LOWERING
+      ) {
+        this.hasLowered = true
+      }
       this.completedRep = false
       return this.result(hipAngleVelocity)
     }
@@ -69,11 +78,17 @@ export class DeadliftPhaseTracker {
     }
 
     this.stableFrames += 1
-    if (this.direction === 'lowering' && this.stableFrames >= ENDPOINT_STABLE_FRAMES) {
+    if (
+      this.direction === 'lowering' &&
+      this.hasLowered &&
+      this.stableFrames >= ENDPOINT_STABLE_FRAMES
+    ) {
       this.phase = 'bottom'
     } else if (this.direction === 'rising' && this.stableFrames >= ENDPOINT_STABLE_FRAMES) {
-      this.phase = 'standing'
-      this.completedRep = this.hasLowered
+      const isStanding = this.baselineHip !== undefined &&
+        angles.hip >= this.baselineHip - STANDING_ANGLE_TOLERANCE
+      this.phase = isStanding ? 'standing' : 'rising'
+      this.completedRep = this.hasLowered && isStanding
     }
 
     return this.result(hipAngleVelocity)
@@ -85,6 +100,7 @@ export class DeadliftPhaseTracker {
     this.direction = undefined
     this.stableFrames = 0
     this.phase = 'unknown'
+    this.baselineHip = undefined
     this.hasLowered = false
     this.completedRep = false
   }

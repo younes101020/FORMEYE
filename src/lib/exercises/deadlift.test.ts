@@ -66,8 +66,22 @@ describe('evaluateDeadlift', () => {
     expect(result.feedback[0]?.message.toLowerCase()).not.toContain('back')
   })
 
-  it('suggests slowing an abrupt hinge', () => {
+  it('does not mistake a squat-like hinge for a speed correction', () => {
     const angles = getDeadliftAngles(pose(160, 140))
+    const result = evaluateDeadlift(angles, 'lowering', 220)
+    expect(result.feedback.map((item) => item.code)).toContain('deadlift-excessive-squat')
+  })
+
+  it('suggests a hip hinge when the lower position becomes squat-like', () => {
+    const angles = getDeadliftAngles(pose(140, 135))
+    const result = evaluateDeadlift(angles, 'lowering')
+
+    expect(result.feedback[0]?.code).toBe('deadlift-excessive-squat')
+    expect(result.feedback[0]?.message).toContain('hip hinge')
+  })
+
+  it('prioritizes excessive speed as a separate movement correction', () => {
+    const angles = getDeadliftAngles(pose(160, 160))
     const result = evaluateDeadlift(angles, 'lowering', 220)
     expect(result.feedback[0]?.code).toBe('deadlift-movement-speed')
   })

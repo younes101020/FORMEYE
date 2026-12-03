@@ -50,6 +50,38 @@ describe('DeadliftPhaseTracker', () => {
     expect(standing.completedRep).toBe(false)
   })
 
+  it('does not count a shallow or noisy hip change as a bottom position', () => {
+    const tracker = new DeadliftPhaseTracker()
+    tracker.update({ hip: 170, knee: 150 }, 0)
+    tracker.update({ hip: 166, knee: 150 }, 80)
+    tracker.update({ hip: 163, knee: 150 }, 160)
+    tracker.update({ hip: 163, knee: 150 }, 240)
+    tracker.update({ hip: 163, knee: 150 }, 320)
+    tracker.update({ hip: 163, knee: 150 }, 400)
+    const bottomCheck = tracker.update({ hip: 163, knee: 150 }, 480)
+
+    expect(bottomCheck.phase).not.toBe('bottom')
+  })
+
+  it('does not mark standing before the lifter returns near the starting angle', () => {
+    const tracker = new DeadliftPhaseTracker()
+    tracker.update({ hip: 170, knee: 150 }, 0)
+    tracker.update({ hip: 155, knee: 150 }, 80)
+    tracker.update({ hip: 140, knee: 150 }, 160)
+    tracker.update({ hip: 130, knee: 150 }, 240)
+    tracker.update({ hip: 130, knee: 150 }, 320)
+    tracker.update({ hip: 130, knee: 150 }, 400)
+    tracker.update({ hip: 130, knee: 150 }, 480)
+    tracker.update({ hip: 140, knee: 150 }, 560)
+    tracker.update({ hip: 150, knee: 150 }, 640)
+    tracker.update({ hip: 150, knee: 150 }, 720)
+    tracker.update({ hip: 150, knee: 150 }, 800)
+    const rising = tracker.update({ hip: 150, knee: 150 }, 880)
+
+    expect(rising.phase).toBe('rising')
+    expect(rising.completedRep).toBe(false)
+  })
+
   it('resets to unknown when landmarks become unreliable', () => {
     const tracker = new DeadliftPhaseTracker()
     tracker.update({ hip: 170, knee: 150 }, 0)

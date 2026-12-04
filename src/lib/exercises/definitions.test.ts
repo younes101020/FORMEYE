@@ -10,6 +10,7 @@ describe('exercise definitions', () => {
       'deadlift',
       'overhead-press',
       'lunge',
+      'kettlebell-swing',
     ])
     expect(EXERCISE_DEFINITIONS['push-up'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['push-up'].setup).toContain('shoulders, hips, and ankles')
@@ -37,5 +38,11 @@ describe('exercise definitions', () => {
     expect(EXERCISE_DEFINITIONS['overhead-press'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['overhead-press'].setup).toContain('shoulder, elbow, and wrist')
     expect(EXERCISE_DEFINITIONS['overhead-press'].assessmentNote).toContain('bar, grip, and load are not detected')
+  })
+
+  it('limits kettlebell swing assessment to visible hinge and movement timing', () => {
+    expect(EXERCISE_DEFINITIONS['kettlebell-swing'].cameraAngle).toBe('Side view')
+    expect(EXERCISE_DEFINITIONS['kettlebell-swing'].setup).toContain('shoulder, hip, knee, and ankle')
+    expect(EXERCISE_DEFINITIONS['kettlebell-swing'].assessmentNote).toContain('kettlebell path, grip, and spinal alignment are not detected')
   })
 })

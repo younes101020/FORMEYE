@@ -12,6 +12,8 @@ import { evaluateDeadlift, getDeadliftAngles } from '../lib/exercises/deadlift'
 import { DeadliftPhaseTracker } from '../lib/exercises/deadliftPhase'
 import { evaluateLunge, getLungeAngles } from '../lib/exercises/lunge'
 import { LungePhaseTracker } from '../lib/exercises/lungePhase'
+import { evaluateKettlebellSwing, getKettlebellSwingAngles } from '../lib/exercises/kettlebellSwing'
+import { KettlebellSwingPhaseTracker } from '../lib/exercises/kettlebellSwingPhase'
 import { FeedbackEngine, type FeedbackState } from '../lib/feedback/feedbackEngine'
 
 type PoseStatus = 'idle' | 'loading' | 'analyzing' | 'error'
@@ -46,6 +48,7 @@ export function usePoseDetection({
   const pressPhaseRef = useRef(new PressPhaseTracker())
   const deadliftPhaseRef = useRef(new DeadliftPhaseTracker())
   const lungePhaseRef = useRef(new LungePhaseTracker())
+  const kettlebellSwingPhaseRef = useRef(new KettlebellSwingPhaseTracker())
   const callbackRef = useRef(onFeedback)
   const statusCallbackRef = useRef(onStatusChange)
   const frameRequestRef = useRef<number | null>(null)
@@ -68,6 +71,7 @@ export function usePoseDetection({
       pressPhaseRef.current.reset()
       deadliftPhaseRef.current.reset()
       lungePhaseRef.current.reset()
+      kettlebellSwingPhaseRef.current.reset()
       setStatus('idle')
       setError(null)
       return
@@ -136,6 +140,7 @@ export function usePoseDetection({
     pressPhaseRef.current.reset()
     deadliftPhaseRef.current.reset()
     lungePhaseRef.current.reset()
+    kettlebellSwingPhaseRef.current.reset()
   }, [exercise])
 
   useEffect(() => {
@@ -182,10 +187,19 @@ export function usePoseDetection({
                 phase.hipAngleVelocity,
                 phase.completedRep,
               )
-            } else {
+            } else if (exercise === 'lunge') {
               const angles = getLungeAngles(landmarks)
               const phase = lungePhaseRef.current.update(angles)
               evaluation = evaluateLunge(angles, phase.phase)
+            } else {
+              const angles = getKettlebellSwingAngles(landmarks)
+              const phase = kettlebellSwingPhaseRef.current.update(angles, timestamp)
+              evaluation = evaluateKettlebellSwing(
+                angles,
+                phase.phase,
+                phase.hipAngleVelocity,
+                phase.completedRep,
+              )
             }
             callbackRef.current(feedbackEngineRef.current.update(evaluation, Date.now()))
           } finally {
@@ -209,6 +223,7 @@ export function usePoseDetection({
       pressPhaseRef.current.reset()
       deadliftPhaseRef.current.reset()
       lungePhaseRef.current.reset()
+      kettlebellSwingPhaseRef.current.reset()
     }
   }, [paused])
 

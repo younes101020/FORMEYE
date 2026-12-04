@@ -5,6 +5,7 @@ export type ExerciseId =
   | 'deadlift'
   | 'overhead-press'
   | 'lunge'
+  | 'kettlebell-swing'
 
 export type ExerciseDefinition = {
   id: ExerciseId
@@ -54,6 +55,13 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
     cameraAngle: 'Side view',
     setup: 'Place the camera 2–3 m away and keep the front knee, hip, and ankle visible through the full movement.',
     assessmentNote: 'Only side-view knee bend and approximate depth are assessed; frontal knee alignment and rear-leg stance are not detected.',
+  },
+  'kettlebell-swing': {
+    id: 'kettlebell-swing',
+    name: 'Kettlebell Swing',
+    cameraAngle: 'Side view',
+    setup: 'Place the camera at hip height 2–3 m away and keep your shoulder, hip, knee, and ankle visible.',
+    assessmentNote: 'Only visible hip hinge and movement timing are assessed; kettlebell path, grip, and spinal alignment are not detected.',
   },
 }
 

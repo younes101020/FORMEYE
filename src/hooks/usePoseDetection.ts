@@ -14,6 +14,7 @@ import { evaluateLunge, getLungeAngles } from '../lib/exercises/lunge'
 import { LungePhaseTracker } from '../lib/exercises/lungePhase'
 import { evaluateKettlebellSwing, getKettlebellSwingAngles } from '../lib/exercises/kettlebellSwing'
 import { KettlebellSwingPhaseTracker } from '../lib/exercises/kettlebellSwingPhase'
+import { evaluateGobletSquat } from '../lib/exercises/gobletSquat'
 import { FeedbackEngine, type FeedbackState } from '../lib/feedback/feedbackEngine'
 
 type PoseStatus = 'idle' | 'loading' | 'analyzing' | 'error'
@@ -191,6 +192,8 @@ export function usePoseDetection({
               const angles = getLungeAngles(landmarks)
               const phase = lungePhaseRef.current.update(angles)
               evaluation = evaluateLunge(angles, phase.phase)
+            } else if (exercise === 'goblet-squat') {
+              evaluation = evaluateGobletSquat(landmarks)
             } else {
               const angles = getKettlebellSwingAngles(landmarks)
               const phase = kettlebellSwingPhaseRef.current.update(angles, timestamp)

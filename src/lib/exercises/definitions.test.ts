@@ -11,6 +11,7 @@ describe('exercise definitions', () => {
       'overhead-press',
       'lunge',
       'kettlebell-swing',
+      'goblet-squat',
     ])
     expect(EXERCISE_DEFINITIONS['push-up'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['push-up'].setup).toContain('shoulders, hips, and ankles')
@@ -44,5 +45,11 @@ describe('exercise definitions', () => {
     expect(EXERCISE_DEFINITIONS['kettlebell-swing'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['kettlebell-swing'].setup).toContain('shoulder, hip, knee, and ankle')
     expect(EXERCISE_DEFINITIONS['kettlebell-swing'].assessmentNote).toContain('kettlebell path, grip, and spinal alignment are not detected')
+  })
+
+  it('limits goblet squat assessment to visible side knee depth and torso angle', () => {
+    expect(EXERCISE_DEFINITIONS['goblet-squat'].cameraAngle).toBe('Side view')
+    expect(EXERCISE_DEFINITIONS['goblet-squat'].setup).toContain('shoulder, hip, knee, and ankle')
+    expect(EXERCISE_DEFINITIONS['goblet-squat'].assessmentNote).toContain('frontal knee alignment and load position are not detected')
   })
 })

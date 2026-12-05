@@ -6,6 +6,7 @@ export type ExerciseId =
   | 'overhead-press'
   | 'lunge'
   | 'kettlebell-swing'
+  | 'goblet-squat'
 
 export type ExerciseDefinition = {
   id: ExerciseId
@@ -62,6 +63,13 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
     cameraAngle: 'Side view',
     setup: 'Place the camera at hip height 2–3 m away and keep your shoulder, hip, knee, and ankle visible.',
     assessmentNote: 'Only visible hip hinge and movement timing are assessed; kettlebell path, grip, and spinal alignment are not detected.',
+  },
+  'goblet-squat': {
+    id: 'goblet-squat',
+    name: 'Goblet Squat',
+    cameraAngle: 'Side view',
+    setup: 'Place the camera level with your hips 2–3 m away and keep your shoulder, hip, knee, and ankle visible.',
+    assessmentNote: 'Only visible side-view knee depth and torso angle are assessed; frontal knee alignment and load position are not detected.',
   },
 }
 

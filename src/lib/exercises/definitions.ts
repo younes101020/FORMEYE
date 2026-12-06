@@ -7,6 +7,7 @@ export type ExerciseId =
   | 'lunge'
   | 'kettlebell-swing'
   | 'goblet-squat'
+  | 'romanian-deadlift'
 
 export type ExerciseDefinition = {
   id: ExerciseId
@@ -70,6 +71,13 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseId, ExerciseDefinition> = {
     cameraAngle: 'Side view',
     setup: 'Place the camera level with your hips 2–3 m away and keep your shoulder, hip, knee, and ankle visible.',
     assessmentNote: 'Only visible side-view knee depth and torso angle are assessed; frontal knee alignment and load position are not detected.',
+  },
+  'romanian-deadlift': {
+    id: 'romanian-deadlift',
+    name: 'Romanian Deadlift',
+    cameraAngle: 'Side view',
+    setup: 'Place the camera 2–3 m away and keep your shoulder, hip, knee, and ankle visible.',
+    assessmentNote: 'Only visible hip hinge and movement timing are assessed; spinal alignment and barbell/dumbbell position are not detected.',
   },
 }
 

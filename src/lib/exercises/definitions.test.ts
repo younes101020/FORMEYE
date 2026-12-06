@@ -12,6 +12,7 @@ describe('exercise definitions', () => {
       'lunge',
       'kettlebell-swing',
       'goblet-squat',
+      'romanian-deadlift',
     ])
     expect(EXERCISE_DEFINITIONS['push-up'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['push-up'].setup).toContain('shoulders, hips, and ankles')
@@ -51,5 +52,11 @@ describe('exercise definitions', () => {
     expect(EXERCISE_DEFINITIONS['goblet-squat'].cameraAngle).toBe('Side view')
     expect(EXERCISE_DEFINITIONS['goblet-squat'].setup).toContain('shoulder, hip, knee, and ankle')
     expect(EXERCISE_DEFINITIONS['goblet-squat'].assessmentNote).toContain('frontal knee alignment and load position are not detected')
+  })
+
+  it('limits Romanian deadlift assessment to visible hinge and movement timing', () => {
+    expect(EXERCISE_DEFINITIONS['romanian-deadlift'].cameraAngle).toBe('Side view')
+    expect(EXERCISE_DEFINITIONS['romanian-deadlift'].setup).toContain('shoulder, hip, knee, and ankle')
+    expect(EXERCISE_DEFINITIONS['romanian-deadlift'].assessmentNote).toContain('spinal alignment and barbell/dumbbell position are not detected')
   })
 })
